@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shaheed Diwas Digital Tribute</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:black;
+color:white;
+text-align:center;
+}
+
+h1{
+color:orange;
+}
+
+#timer{
+color:cyan;
+font-size:22px;
+margin:10px;
+}
+
+#puzzle{
+width:300px;
+height:300px;
+margin:20px auto;
+display:grid;
+grid-template-columns:repeat(3,100px);
+grid-template-rows:repeat(3,100px);
+}
+
+.tile{
+width:100px;
+height:100px;
+border:1px solid white;
+background-image:url("sukdev.jpeg");
+background-size:300px 300px;
+cursor:pointer;
+}
+
+.empty{
+background:black;
+}
+
+button{
+padding:10px 20px;
+font-size:16px;
+cursor:pointer;
+}
+
+#message{
+font-size:20px;
+margin-top:10px;
+color:lightgreen;
+}
+
+#info{
+display:none;
+width:60%;
+margin:auto;
+margin-top:20px;
+line-height:1.6;
+font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Shaheed Diwas Digital Tribute In</h1>
+<p>Arrange the puzzle to reveal the martyr</p>
+
+<div id="timer">Time: 0 sec</div>
+
+<div id="puzzle"></div>
+
+<button onclick="shuffle()">Start / Shuffle Puzzle</button>
+
+<div id="message"></div>
+
+<div id="info">
+
+<h2>About Shaheed Sukhdev Thapar</h2>
+
+<p>
+Sukhdev Thapar was born on 15 May 1907 in Ludhiana, Punjab (British India).
+</p>
+
+<p>
+His father died when he was young, and he was raised by his uncle Lala Achintram, who was an active participant in the freedom movement.
+</p>
+
+<p>
+He studied at National College, Lahore, where he met Bhagat Singh and became actively involved in revolutionary activities.</p>
+
+<p>
+Sukhdev became a key member of the Hindustan Socialist Republican Association and played an important role in organizing revolutionary groups in Punjab.
+</p>
+
+<p>
+He was one of the main planners of the assassination of John Saunders in 1928.
+The attack was carried out to avenge the death of Lala Lajpat Rai, 
+who died after a brutal police lathi charge during protests against the Simon Commission.
+</p>
+
+<p>
+Sukhdev was later arrested by the British authorities for his involvement in revolutionary activities.
+</p>
+
+<p>
+Sukhdev Thapar was executed by the British government along with Bhagat Singh and Shivaram Rajguru on 23 March 1931 in Lahore Jail.</p>
+
+<p>
+Their sacrifice is remembered every year on Shaheed Diwas.
+</p>
+
+</div>
+
+<script>
+
+let puzzle=document.getElementById("puzzle")
+let tiles=[]
+let emptyIndex=8
+
+let startTime
+let timerInterval
+
+for(let i=0;i<9;i++){
+
+let tile=document.createElement("div")
+tile.classList.add("tile")
+tile.dataset.index=i
+
+if(i==8){
+tile.classList.add("empty")
+}else{
+
+let x=(i%3)*-100
+let y=Math.floor(i/3)*-100
+
+tile.style.backgroundPosition=x+"px "+y+"px"
+
+}
+
+tile.addEventListener("click",moveTile)
+
+puzzle.appendChild(tile)
+
+tiles.push(tile)
+
+}
+
+function startTimer(){
+
+startTime=Date.now()
+
+timerInterval=setInterval(function(){
+
+let time=Math.floor((Date.now()-startTime)/1000)
+
+document.getElementById("timer").innerHTML="Time: "+time+" sec"
+
+},1000)
+
+}
+
+function stopTimer(){
+
+clearInterval(timerInterval)
+
+let finalTime=Math.floor((Date.now()-startTime)/1000)
+
+return finalTime
+
+}
+
+function moveTile(){
+
+let index=parseInt(this.dataset.index)
+
+let moves=[emptyIndex-1,emptyIndex+1,emptyIndex-3,emptyIndex+3]
+
+if(moves.includes(index) && index>=0 && index<9){
+
+swap(index,emptyIndex)
+
+emptyIndex=index
+
+checkWin()
+
+}
+
+}
+
+function swap(i,j){
+
+let tempPos=tiles[i].style.backgroundPosition
+let tempClass=tiles[i].className
+
+tiles[i].style.backgroundPosition=tiles[j].style.backgroundPosition
+tiles[i].className=tiles[j].className
+
+tiles[j].style.backgroundPosition=tempPos
+tiles[j].className=tempClass
+
+}
+
+function shuffle(){
+
+for(let i=0;i<100;i++){
+
+let moves=[emptyIndex-1,emptyIndex+1,emptyIndex-3,emptyIndex+3]
+
+let valid=moves.filter(v=>v>=0 && v<9)
+
+let rand=valid[Math.floor(Math.random()*valid.length)]
+
+swap(rand,emptyIndex)
+
+emptyIndex=rand
+
+}
+
+document.getElementById("message").innerHTML=""
+document.getElementById("info").style.display="none"
+
+clearInterval(timerInterval)
+
+startTimer()
+
+}
+
+function checkWin(){
+
+let correct=true
+
+for(let i=0;i<8;i++){
+
+let x=(i%3)*-100
+let y=Math.floor(i/3)*-100
+
+if(tiles[i].style.backgroundPosition!=x+"px "+y+"px"){
+correct=false
+}
+
+}
+
+if(correct){
+
+let finalTime=stopTimer()
+
+document.getElementById("message").innerHTML=
+"🇮🇳 Tribute to Shaheed Bhagat Singh<br>Completed in "+finalTime+" seconds"
+
+document.getElementById("info").style.display="block"
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

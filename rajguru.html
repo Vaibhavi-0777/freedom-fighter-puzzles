@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shaheed Diwas Digital Tribute</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:black;
+color:white;
+text-align:center;
+}
+
+h1{
+color:orange;
+}
+
+#timer{
+color:cyan;
+font-size:22px;
+margin:10px;
+}
+
+#puzzle{
+width:300px;
+height:300px;
+margin:20px auto;
+display:grid;
+grid-template-columns:repeat(3,100px);
+grid-template-rows:repeat(3,100px);
+}
+
+.tile{
+width:100px;
+height:100px;
+border:1px solid white;
+background-image:url("rajguru.jpeg");
+background-size:300px 300px;
+cursor:pointer;
+}
+
+.empty{
+background:black;
+}
+
+button{
+padding:10px 20px;
+font-size:16px;
+cursor:pointer;
+}
+
+#message{
+font-size:20px;
+margin-top:10px;
+color:lightgreen;
+}
+
+#info{
+display:none;
+width:60%;
+margin:auto;
+margin-top:20px;
+line-height:1.6;
+font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Shaheed Diwas Digital Tribute 🇮🇳</h1>
+<p>Arrange the puzzle to reveal the martyr</p>
+
+<div id="timer">Time: 0 sec</div>
+
+<div id="puzzle"></div>
+
+<button onclick="shuffle()">Start / Shuffle Puzzle</button>
+
+<div id="message"></div>
+
+<div id="info">
+
+<h2>About Shaheed Shivaram Rajguru</h2>
+
+<p>
+Shivaram Hari Rajguru was born on 24 August 1908 in Khed village near Pune, Maharashtra (British India).</p>
+
+<p>
+He grew up in a patriotic environment and developed strong feelings against British rule from a young age.
+</p>
+
+<p>
+Rajguru was known for his courage, discipline, and exceptional marksmanship skills.
+</p>
+
+<p>
+He joined the revolutionary organization Hindustan Socialist Republican Association, where he worked closely with Bhagat Singh and Sukhdev Thapar.
+</p>
+
+<p>
+In 1928, Rajguru played a crucial role in the assassination of John Saunders.
+He fired the first shot during the attack, 
+which was carried out to avenge the death of Lala Lajpat Rai after the police lathi charge during protests against the Simon Commission.
+</p>
+
+<p>
+After the incident, Rajguru went into hiding but was later captured by the British authorities.
+</p>
+
+<p>
+Despite facing harsh imprisonment and trial, he remained fearless and committed to the freedom struggle.
+</p>
+
+<p>
+Shivaram Rajguru was executed by the British government along with Bhagat Singh and Sukhdev Thapar on 23 March 1931 in Lahore Jail.
+</p>
+
+<p>
+Their sacrifice is remembered every year on Shaheed Diwas, honoring their courage and dedication to India’s independence.
+</p>
+
+</div>
+
+<script>
+
+let puzzle=document.getElementById("puzzle")
+let tiles=[]
+let emptyIndex=8
+
+let startTime
+let timerInterval
+
+for(let i=0;i<9;i++){
+
+let tile=document.createElement("div")
+tile.classList.add("tile")
+tile.dataset.index=i
+
+if(i==8){
+tile.classList.add("empty")
+}else{
+
+let x=(i%3)*-100
+let y=Math.floor(i/3)*-100
+
+tile.style.backgroundPosition=x+"px "+y+"px"
+
+}
+
+tile.addEventListener("click",moveTile)
+
+puzzle.appendChild(tile)
+
+tiles.push(tile)
+
+}
+
+function startTimer(){
+
+startTime=Date.now()
+
+timerInterval=setInterval(function(){
+
+let time=Math.floor((Date.now()-startTime)/1000)
+
+document.getElementById("timer").innerHTML="Time: "+time+" sec"
+
+},1000)
+
+}
+
+function stopTimer(){
+
+clearInterval(timerInterval)
+
+let finalTime=Math.floor((Date.now()-startTime)/1000)
+
+return finalTime
+
+}
+
+function moveTile(){
+
+let index=parseInt(this.dataset.index)
+
+let moves=[emptyIndex-1,emptyIndex+1,emptyIndex-3,emptyIndex+3]
+
+if(moves.includes(index) && index>=0 && index<9){
+
+swap(index,emptyIndex)
+
+emptyIndex=index
+
+checkWin()
+
+}
+
+}
+
+function swap(i,j){
+
+let tempPos=tiles[i].style.backgroundPosition
+let tempClass=tiles[i].className
+
+tiles[i].style.backgroundPosition=tiles[j].style.backgroundPosition
+tiles[i].className=tiles[j].className
+
+tiles[j].style.backgroundPosition=tempPos
+tiles[j].className=tempClass
+
+}
+
+function shuffle(){
+
+for(let i=0;i<100;i++){
+
+let moves=[emptyIndex-1,emptyIndex+1,emptyIndex-3,emptyIndex+3]
+
+let valid=moves.filter(v=>v>=0 && v<9)
+
+let rand=valid[Math.floor(Math.random()*valid.length)]
+
+swap(rand,emptyIndex)
+
+emptyIndex=rand
+
+}
+
+document.getElementById("message").innerHTML=""
+document.getElementById("info").style.display="none"
+
+clearInterval(timerInterval)
+
+startTimer()
+
+}
+
+function checkWin(){
+
+let correct=true
+
+for(let i=0;i<8;i++){
+
+let x=(i%3)*-100
+let y=Math.floor(i/3)*-100
+
+if(tiles[i].style.backgroundPosition!=x+"px "+y+"px"){
+correct=false
+}
+
+}
+
+if(correct){
+
+let finalTime=stopTimer()
+
+document.getElementById("message").innerHTML=
+"🇮🇳 Tribute to Shaheed Bhagat Singh<br>Completed in "+finalTime+" seconds"
+
+document.getElementById("info").style.display="block"
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
